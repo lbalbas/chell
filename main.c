@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/types.h>
+
 #define CHELL_RL_BUFSIZE 1024
 #define CHELL_TOK_BUFSIZE 64
 #define CHELL_TOK_DELIM " \t\r\n\a"
@@ -49,9 +51,8 @@ char **chell_split_line(char *line){
     }
 
     token = strtok_s(line, CHELL_TOK_DELIM);
-
     while (token != NULL){
-
+        tokens[position] = token;
         position ++;
 
         if(position >= bufsize){
@@ -62,10 +63,32 @@ char **chell_split_line(char *line){
                    exit(EXIT_FAILURE);
             }
         }
+        token = strtok_s(line, CHELL_TOK_DELIM);
     }
-
+    tokens[position] = NULL;
     return tokens;
 }
+
+int chell_launch(char **args){
+    pid_t pid, wpid;
+    int status;
+
+    pid = fork()
+    if (pid == 0){
+        if(execvp(args[0], args) == -1){
+            perror("chell")
+        }
+        exit(EXIT_FAILURE)
+    }else if(pid < 0){
+        perror("chell")
+    }else {
+        do{
+            wpid = waitpid(pid, &status, WUNTRACED)
+        }while (!WIFEXITED(status) && !WIFSIGNALED(status))
+    }
+    return 1;
+}
+
 void chell_loop(void) {
     char * line;
     char **args;
